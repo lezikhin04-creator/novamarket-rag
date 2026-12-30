@@ -1,0 +1,31 @@
+.live-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:22px;align-items:start}
+.switch{background:#e3eaf0;border-radius:11px;padding:4px;gap:3px}
+.switch .mode{font-size:14px;font-weight:600;padding:9px 18px;border-radius:8px;min-height:40px;color:#435a6e}
+.mode[aria-pressed=true]{background:white;color:#006c61;box-shadow:0 1px 4px #16324522}
+.live-grid #ask{gap:15px}
+#ask .toggle{display:flex;align-items:center;gap:9px;cursor:pointer}
+#ask .toggle input{width:18px;height:18px;accent-color:#006c61}
+#ask .question-wrap{position:relative;margin-top:-8px}
+#ask .question-wrap textarea{font-size:17px;line-height:1.55;padding:15px 16px 34px;display:block}
+.question-wrap small{position:absolute;bottom:9px;right:17px;background:white}
+.live-actions{border-top:1px solid var(--line);margin-top:5px;padding-top:20px}
+#time-help{margin-top:-9px}
+.error{color:#a62e22}
+.suggest,.edition{padding:15px 19px;font-size:14.5px;line-height:1.45;width:100%;justify-content:space-between;border-top:1px solid #e3eaef}
+.suggest:first-of-type,.edition:first-child{border-top:0}
+.suggest svg{color:var(--teal)}
+.suggest small,.edition span span{display:block;margin-top:4px}
+.suggest:hover,.edition:hover{background:#f0f7f6}
+.suggest:last-child{border-radius:0 0 14px 14px}
+.edition[aria-pressed=true]{background:var(--tint);color:#00594f;box-shadow:inset 3px 0 var(--teal)}
+.resolution{padding:16px;background:#edf8f5;border-radius:9px;margin:16px 0}
+.resolution .overline{color:var(--teal)}
+.variation{background:#fff5e4;color:#744210;padding:12px 15px;border-radius:8px;font-size:14px}
+.result.active{border-color:#319388}
+.result .divider{padding-top:8px}
+.live-grid .message{margin:6px 0 10px}
+@media(max-width:820px){.live-grid{grid-template-columns:minmax(0,1fr)}.live-grid .rightbar{grid-column:1}.switch .mode{padding:7px 11px}}
+.lead-answer{font-size:17px;line-height:1.52}
+.rules{max-height:49vh;overflow:auto;scrollbar-width:thin}
+#rulefilter{width:100%;padding:9px 11px;margin-top:12px;border:1px solid #b6c6d3;border-radius:8px;font:inherit}
+.rules.no-match:after{display:block;content:'Условий не найдено';padding:18px;color:var(--sub)}

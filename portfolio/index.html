@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>NovaMarket · Локальный RAG для поддержки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#122f37;font:16px/1.55 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,header,footer{width:min(1380px,91%);margin:auto}
+header,footer,.brand,nav,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{padding:23px 0;border-bottom:1px solid #c8d3d1}
+.brand{justify-content:flex-start;gap:9px;font-size:22px;font-weight:750;letter-spacing:-.9px}
+.label,nav a,.counter{font:600 12px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:1.4px;color:#386563}
+nav a{font:600 14px/1.4 "Segoe UI",Arial,sans-serif;text-transform:none;letter-spacing:0;text-decoration:none}
+a{color:inherit}nav a:hover{color:#007867;text-decoration:underline;text-underline-offset:5px}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:8%;align-items:end;padding:46px 0 38px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(39px,4.65vw,74px);line-height:1.03;letter-spacing:-.054em;font-weight:650;margin-top:14px;text-wrap:balance}
+.lead{font-size:clamp(17px,1.53vw,22px);line-height:1.5;color:#355963;text-wrap:pretty}
+.story{background:#102e38;color:#f3fbfb;border-radius:22px;padding:clamp(22px,2.35vw,40px);display:grid;grid-template-columns:26% minmax(0,1fr);gap:3%}
+.copy{display:flex;flex-direction:column;align-items:start;padding:4px 0 0;gap:21px}
+.story h2{font-size:clamp(25px,2.35vw,38px);letter-spacing:-.04em;line-height:1.13;text-wrap:balance}
+.story p{color:#c6dcde;font-size:clamp(16px,1.25vw,19px);line-height:1.52}
+.counter{color:#75e0bf}
+#result{font-size:16px;line-height:1.5;color:#94e9cf;border-left:2px solid #64d7b2;padding-left:13px}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #e99733;outline-offset:5px}
+figure{margin:0;align-self:center;min-width:0}
+.frame{width:100%;border-radius:9px;overflow:hidden;cursor:zoom-in;display:block}
+.frame img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#ebf0f3}
+figcaption{font-size:13px;color:#bfd3d5;margin-top:12px;display:flex;gap:8px;justify-content:space-between}
+#zoom{color:white;text-decoration:underline;text-underline-offset:4px}
+.controls{margin-top:auto;gap:10px;justify-content:start;width:100%}
+.arrow{width:43px;height:43px;border-radius:50%;border:1px solid #63898e;display:grid;place-items:center}
+.arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+.arrow:hover{background:#264a52}
+#forward{color:#0b3d3b;background:#7de6c6;border-color:#7de6c6}
+#forward:hover{background:white}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:6px}
+.dots button{width:20px;height:32px;display:grid;place-items:center}
+.dots button:before{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#52737b}
+.dots button[aria-pressed=true]:before{background:#84edca}
+.section{padding:55px 0;border-bottom:1px solid #c8d3d1}
+.section h2{font-size:clamp(28px,3vw,45px);line-height:1.13;letter-spacing:-.04em;margin-top:12px}
+.steps,.figures{display:grid;gap:28px;margin-top:32px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps article,.figures article{border-top:2px solid #80a9a2;padding-top:15px}
+h3{font-size:19px;letter-spacing:-.35px;margin:6px 0}
+.section p{color:#44626a}
+.steps b{color:#077669;font:600 14px/1.4 Consolas,monospace}
+.figures strong{font-size:clamp(32px,3.25vw,51px);font-weight:600;letter-spacing:-.05em;color:#00685e}
+.note{margin-top:23px;max-width:990px}
+footer{padding:22px 0 45px;font-size:14px;color:#416269}
+dialog{border:0;border-radius:9px;padding:0;max-width:97vw;background:#f5f7f9;color:#102e38}
+dialog::backdrop{background:#04191fe6}
+dialog img{display:block;max-width:96vw;max-height:84vh;object-fit:contain}
+dialog .line{padding:10px 20px;font-size:15px}
+#close{font-weight:600}
+@media(max-width:1030px){.hero{grid-template-columns:1fr;gap:18px}.story{grid-template-columns:1fr;gap:22px}.copy{display:grid;grid-template-columns:1fr auto;gap:14px}.copy p,.copy h2,.copy #result{grid-column:1/-1}.controls{grid-column:2;grid-row:1}.copy .counter{margin:auto 0}.steps,.figures{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){nav a:first-child,.dots,figcaption span{display:none}.hero{padding:30px 0 25px}.brand{font-size:18px}header{padding:15px 0}nav{gap:10px}.story{padding:18px 14px;border-radius:13px}.arrow{width:36px;height:36px}.copy{gap:12px}.copy p,#result{font-size:15px}.label{font-size:11px}.steps{grid-template-columns:1fr}.section{padding:34px 0}.steps,.figures{gap:21px}.figures p{font-size:14px}footer{display:block}footer a{display:block;margin-top:10px}}
+</style>
+<header id="top">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#007c69" d="M2 29V4l6-2 15 17V4l7-2v26l-6 2L9 13v14Z"/><path fill="#44ba9f" d="m2 29 7-2V13l-7-8Z"/></svg>NovaMarket</div>
+<nav><a href="#demo">Демонстрация</a><a href="#how">Устройство</a><a href="#tests">Проверки</a></nav>
+</header>
+<main>
+<section class="hero">
+<div><div class="label">Локальный RAG · Python &nbsp;/&nbsp; SQLite &nbsp;/&nbsp; Ollama</div>
+<h1>Помощник оператора<br>поддержки</h1></div>
+<p class="lead">Клиент оплатил наушники деньгами и баллами. Оператору нужно проверить продавца, найти действующие правила и назвать обе суммы. Посмотрите, как помощник решает эту и другие задачи.</p>
+</section>
+<section class="story" id="demo" aria-label="Обзор приложения">
+<div class="copy" aria-live="polite">
+<div class="counter" id="counter"></div>
+<h2 id="title"></h2><p id="text"></p><div id="result"></div>
+<div class="controls">
+<button class="arrow" id="back" aria-label="Предыдущий экран"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button class="arrow" id="forward" aria-label="Следующий экран"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div class="dots" id="dots"></div>
+</div></div>
+<figure><button class="frame" id="preview" aria-label="Развернуть снимок"><img id="screen" src="images/refund.png" alt="Разбор заказа"></button>
+<figcaption><span>Снимок работающего приложения · учебные данные</span><button id="zoom">Увеличить ↗</button></figcaption></figure>
+</section>
+<section class="section" id="how">
+<div class="label">Архитектура</div><h2>Как получается ответ</h2>
+<div class="steps">
+<article><b>01 / Запрос</b><h3>Определить задачу</h3><p>Справка, подсчёт и разбор заказа идут разными путями. Составной вопрос разбивается на части. Запреты клиента сохраняются.</p></article>
+<article><b>02 / Факты</b><h3>Проверить заказ</h3><p>SQLite отдаёт карточку на выбранную дату после проверки принадлежности. Для каждого товара учитываются продавец и уже известные события.</p></article>
+<article><b>03 / Поиск</b><h3>Выбрать основание</h3><p>BM25 находит совпадения слов, bge-m3 — близкие по смыслу фрагменты. Дата, регион, продавец и условия определяют применимость редакции.</p></article>
+<article><b>04 / Ответ</b><h3>Показать доказательства</h3><p>Python проверяет цитаты и считает суммы в копейках. Qwen по желанию выбирает проверенную формулировку. Решение остаётся за оператором.</p></article>
+</div></section>
+<section class="section" id="tests">
+<div class="label">Проверка MVP · синтетическая выборка</div><h2>Что удалось проверить</h2>
+<div class="figures">
+<article><strong>1 000</strong><h3>документов</h3><p>60 семейств правил и 5 000 фрагментов для поиска.</p></article>
+<article><strong>50 000</strong><h3>учебных заказов</h3><p>79 960 товарных позиций. Денежные операции не выполняются.</p></article>
+<article><strong>90 / 90</strong><h3>проверок заказов</h3><p>Включая состав, статусы, баллы и 15 отказов по чужим заказам.</p></article>
+<article><strong>93 / 120</strong><h3>разговорных вопросов</h3><p>Нужная тема на первом месте. Цель проекта — 96 из 120.</p></article>
+</div>
+<p class="note">Это регрессия на знакомых примерах. Выбор темы и проверка полей не измеряют полезность текста целиком. Независимая оценка ответов не завершена. Экономия времени оператора не измерялась.</p>
+</section>
+</main>
+<footer><span>NovaMarket · MVP 0.1 · Учебный проект, локальный запуск на CPU</span><a href="#top">Наверх ↑</a></footer>
+<dialog id="dialog"><div class="line"><strong id="caption"></strong><button id="close">Закрыть ×</button></div><img id="full" alt=""></dialog>
+<script>
+const slides=[
+ ["refund","Деньги и баллы","Сколько вернуть за наушники?","У продавца-партнёра покупатель заплатил 42 916 ₽ и 1 094 балла. В карточке видны обе части возврата, ответственный и три основания.","Сумма взята из сохранённой оплаты. Возврат требует согласования с партнёром."],
+ ["desk","Рабочее место","С чего начать проверку","Оператор может задать вопрос по правилам или выбрать учебный заказ. Для конкретного заказа нужны два ключа и дата проверки.","Номер заказа сам по себе не открывает доступ к покупкам."],
+ ["positions","Две позиции","Как избежать лишнего уточнения","В другом заказе есть бытовая техника и программное обеспечение. Помощник показывает статус каждой позиции и сохраняет запрет отменять покупку.","В предыдущей сборке после двух статусов появлялся лишний вопрос о товаре. Теперь оба шага показаны сразу."],
+ ["guide","Свободный вопрос","Деньги заморожены. Их уже списали?","Помощник объясняет разницу между резервом и окончательным списанием. Условия перечислены отдельно, чтобы оператор сверил продавца и уровень программы.","При запросе по банковской карте показаны только редакции для оплаты картой."],
+ ["citation","Проверка источника","Где это написано?","Оператор открывает конкретную редакцию документа. Цитата подсвечена в исходном тексте, рядом видны условия, исключения и ответственный.","В каждом примере можно проверить, откуда взялось решение."]
+]
+const $=id=>document.getElementById(id)
+let index=0
+function render(n){
+ index=(n+slides.length)%slides.length
+ const [file,section,title,text,result]=slides[index]
+ $("counter").textContent="0"+(index+1)+" / 05  ·  "+section
+ $("title").textContent=title
+ $("text").textContent=text
+ $("result").textContent=result
+ $("screen").src="images/"+file+".png"
+ $("screen").alt=title
+ $("full").src=$("screen").src
+ $("full").alt=title
+ $("caption").textContent=title
+ Array.from($("dots").children).forEach((b,i)=>b.setAttribute("aria-pressed",i===index))
+}
+slides.forEach((slide,i)=>{
+ const b=document.createElement("button")
+ b.setAttribute("aria-label",slide[1])
+ b.onclick=()=>render(i)
+ $("dots").append(b)
+})
+$("back").onclick=()=>render(index-1)
+$("forward").onclick=()=>render(index+1)
+$("preview").onclick=$("zoom").onclick=()=>$("dialog").showModal()
+$("close").onclick=()=>$("dialog").close()
+document.addEventListener("keydown",event=>{
+ if(event.key==="ArrowRight")render(index+1)
+ if(event.key==="ArrowLeft")render(index-1)
+})
+render(0)
+</script>
+</html>

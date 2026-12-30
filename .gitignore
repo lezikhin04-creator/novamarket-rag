@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+novamarket_mvp/data/operations.sqlite3
+novamarket_mvp/data/.unpack-*
